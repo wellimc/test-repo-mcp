@@ -139,6 +139,85 @@ For questions, suggestions, or collaboration opportunities, please:
 - Join our community discussions
 - Reach out via email: [your-email@example.com]
 
+## Examples
+
+### Basic MCP Server Setup
+```typescript
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+
+const server = new Server(
+  {
+    name: 'example-server',
+    version: '0.1.0',
+  },
+  {
+    capabilities: {
+      tools: {},
+    },
+  }
+);
+
+// Add tool handlers
+server.setRequestHandler(ListToolsRequestSchema, async () => {
+  return {
+    tools: [
+      {
+        name: 'echo',
+        description: 'Echo back the input',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            message: { type: 'string' }
+          }
+        }
+      }
+    ]
+  };
+});
+
+const transport = new StdioServerTransport();
+await server.connect(transport);
+```
+
+### GitHub Integration Example
+```python
+import asyncio
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+async def main():
+    server_params = StdioServerParameters(
+        command="npx",
+        args=["-y", "@modelcontextprotocol/server-github"],
+        env={"GITHUB_PERSONAL_ACCESS_TOKEN": "your_token_here"}
+    )
+
+    async with stdio_client(server_params) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+
+            # Search repositories
+            result = await session.call_tool(
+                "github_search_repositories",
+                {"query": "MCP language:typescript"}
+            )
+            print(result)
+```
+
+### File System Operations
+```javascript
+// Example using filesystem MCP server
+const result = await client.callTool('read_file', {
+  path: '/path/to/your/file.txt'
+});
+
+const searchResult = await client.callTool('search_files', {
+  pattern: '*.js',
+  path: '/src'
+});
+```
+
 ---
 
 **Note**: This repository is actively maintained and updated with the latest MCP developments and best practices.
